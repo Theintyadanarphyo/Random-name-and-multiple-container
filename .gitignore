@@ -2,5 +2,8 @@
 *.tfstate
 .tfstate.
 .tfstate.backup
+.tfstate
+.tfstate.
 crash.log
 crash..log
+

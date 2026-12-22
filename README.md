@@ -2,52 +2,65 @@
 
 ## プロジェクト概要
 
-TerraformとDockerを使用して、複数のNode-REDコンテナを自動構築するローカルIaCプロジェクトです。
+TerraformとDockerを使用して、複数のNode-REDコンテナを自動構築するプロジェクトです。
 
-`hashicorp/random` プロバイダで4文字のランダム文字列を生成し、`var.container_names`（ベース名）に付与してコンテナ名の重複を防ぎます。`kreuzwerker/docker`（v4.7.0）プロバイダ経由で `/var/run/docker.sock` に接続し、Node-REDイメージ（`nodered/node-red:latest`）の取得、複数コンテナの作成、外部ポート（`1880 + count.index`）の割り当てを行います。
+TerraformのDocker Providerを通じてDocker Engineと連携し、Node-REDのDockerイメージの取得、コンテナの作成・管理、ポート設定を行います。
 
-また、`count`、`count.index`、`join()`、`for` 式、および `try()` による安全な出力整形を使って、リソース作成と一覧出力（`name->ip->external_port`）を行います。
+また、Random Providerを使用してランダムな文字列を生成し、各コンテナ名に追加します。
+
+Terraformの`count`、`count.index`、`join()`、`for` expressionを使用して、複数のコンテナを効率的に管理します。
 
 ---
 
 ## Project Overview
 
-This is a local Infrastructure-as-Code (IaC) project that uses Terraform and Docker to provision multiple Node-RED containers.
+This project uses Terraform and Docker to automatically create multiple Node-RED containers.
 
-The `random` provider generates 4-character strings appended to `var.container_names` to avoid naming collisions. Through `kreuzwerker/docker` (`4.7.0`) over `/var/run/docker.sock`, Terraform pulls `nodered/node-red:latest`, creates `container_count` instances, and maps sequential external ports starting at `1880`.
+The Docker Provider connects Terraform to Docker Engine to pull the Node-RED image, create containers, and configure port mappings.
 
-It uses `count`, `count.index`, `join()`, `for` expressions, and `try()` guards to manage resources and output a summary (`name->ip->external_port`).
+The Random Provider generates random strings that are added to the container names.
+
+Terraform features such as `count`, `count.index`, `join()`, and `for` expressions are used to manage multiple containers and display their information.
 
 ---
 
 ## Project Architecture
 
-```mermaid
-%%{init: {'flowchart': {'curve': 'stepBefore'}}}%%
-flowchart TB
-    HOST["Ubuntu Server"] --> TF["Terraform"]
+```text
+                    Ubuntu Server
+                          |
+                      Terraform
+                          |
+             +------------+------------+
+             |                         |
+        Random Provider           Docker Provider
+             |                         |
+       Random String              Docker Engine
+             |                         |
+       Random Suffix                    |
+             |                         |
+             +------------+------------+
+                          |
+                   Node-RED Image
+                (nodered/node-red:latest)
+                          |
+                    +-----+-----+
+                    |           |
+                Container 1  Container 2
+                orange-xxxx  orange-xxxx
+                    |           |
+                Port 1880   Port 1881
+                    |           |
+                    +-----+-----+
+                          |
+                   Terraform Output 
 
-    TF --> RPROV["Random Provider"]
-    TF --> DPROV["Docker Provider<br/>(/var/run/docker.sock)"]
 
-    RPROV --> RSTR["random_string<br/>(length = 4)"]
-    DPROV --> DENG["Docker Engine"]
-    DENG --> IMG["docker_image.apple<br/>(nodered/node-red:latest)"]
 
-    RSTR --> CONT["docker_container.orange"]
-    IMG --> CONT
+## Example Output
 
-    CONT --> C1["Container 1<br/>orange-xxxx<br/>Port 1880:1880"]
-    CONT --> C2["Container 2<br/>orange-xxxx<br/>Port 1881:1880"]
-
-    C1 --> OUT["Terraform Output<br/>(name -> ip -> external_port)"]
-    C2 --> OUT
-
-## Output Example
-
-After running `terraform apply`, Terraform displays the container details in the format `<name>-><ip_address>-><external_port>`:
-
+```text
 container_information = [
-  "orange-xl3e->172.17.0.2->1880",
-  "orange-w47n->172.17.0.3->1881",
+  "orange-ywa8->172.17.0.2->1880",
+  "orange-xl3e->172.17.0.3->1881"
 ]
