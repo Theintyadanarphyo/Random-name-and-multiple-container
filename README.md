@@ -55,7 +55,8 @@ Terraform features such as `count`, `count.index`, `join()`, and `for` expressio
                           |
                    Terraform Output 
 
-
+```
+---
 
 ## Example Output
 
