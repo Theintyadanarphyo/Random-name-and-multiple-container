@@ -26,7 +26,7 @@ Terraform features such as `count`, `count.index`, `join()`, and `for` expressio
 
 ## Project Architecture
 
-```
+```mermaid
 flowchart TB
     A["Ubuntu Server"] --> B["Terraform"]
 
@@ -37,14 +37,14 @@ flowchart TB
     E --> F["Random Suffix"]
 
     D --> G["Docker Engine"]
-    G --> H["Node-RED Image<br/>nodered/node-red:latest"]
+    G --> H["Node-RED Image"]
 
     F --> I["Container Name Generation"]
     H --> J["Docker Containers"]
     I --> J
 
-    J --> K["Container 1<br/>orange-xxxx<br/>Host Port: 1880"]
-    J --> L["Container 2<br/>orange-xxxx<br/>Host Port: 1881"]
+    J --> K["Container 1 - orange-xxxx<br/>Port: 1880"]
+    J --> L["Container 2 - orange-xxxx<br/>Port: 1881"]
 
     K --> M["Terraform Output"]
     L --> M
