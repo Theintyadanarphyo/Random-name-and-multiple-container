@@ -26,6 +26,7 @@ Terraform features such as `count`, `count.index`, `join()`, and `for` expressio
 
 ## Project Architecture
 
+```
 flowchart TB
     A["Ubuntu Server"] --> B["Terraform"]
 
@@ -49,6 +50,7 @@ flowchart TB
     L --> M
 
     M --> N["Container Name<br/>IP Address<br/>External Port"]
+```
 
 ---
 
