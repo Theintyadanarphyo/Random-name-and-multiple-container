@@ -26,36 +26,30 @@ Terraform features such as `count`, `count.index`, `join()`, and `for` expressio
 
 ## Project Architecture
 
-```text
-                    Ubuntu Server
-                          |
-                      Terraform
-                          |
-             +------------+------------+
-             |                         |
-        Random Provider           Docker Provider
-             |                         |
-       Random String              Docker Engine
-             |                         |
-       Random Suffix                    |
-             |                         |
-             +------------+------------+
-                          |
-                   Node-RED Image
-                (nodered/node-red:latest)
-                          |
-                    +-----+-----+
-                    |           |
-                Container 1  Container 2
-                orange-xxxx  orange-xxxx
-                    |           |
-                Port 1880   Port 1881
-                    |           |
-                    +-----+-----+
-                          |
-                   Terraform Output 
+flowchart TB
+    A["Ubuntu Server"] --> B["Terraform"]
 
-```
+    B --> C["Random Provider"]
+    B --> D["Docker Provider"]
+
+    C --> E["Random String"]
+    E --> F["Random Suffix"]
+
+    D --> G["Docker Engine"]
+    G --> H["Node-RED Image<br/>nodered/node-red:latest"]
+
+    F --> I["Container Name Generation"]
+    H --> J["Docker Containers"]
+    I --> J
+
+    J --> K["Container 1<br/>orange-xxxx<br/>Host Port: 1880"]
+    J --> L["Container 2<br/>orange-xxxx<br/>Host Port: 1881"]
+
+    K --> M["Terraform Output"]
+    L --> M
+
+    M --> N["Container Name<br/>IP Address<br/>External Port"]
+
 ---
 
 ## Example Output
